@@ -1,0 +1,29 @@
+{
+  "name": "hunde-trainer-app",
+  "version": "1.0.0",
+  "private": true,
+  "main": "node_modules/expo/AppEntry.js",
+  "scripts": {
+    "start": "node ./scripts/check-node.js && expo start",
+    "android": "node ./scripts/check-node.js && expo start --android",
+    "ios": "node ./scripts/check-node.js && expo start --ios",
+    "web": "node ./scripts/check-node.js && expo start --web"
+  },
+  "engines": {
+    "node": ">=18 <23"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "1.23.1",
+    "@supabase/supabase-js": "^2.49.1",
+    "expo": "~52.0.11",
+    "expo-asset": "~11.0.5",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-native": "0.76.9",
+    "react-native-url-polyfill": "^2.0.0",
+    "react-native-web": "~0.19.13"
+  },
+  "devDependencies": {
+    "@expo/ngrok": "^4.1.3"
+  }
+}

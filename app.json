@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "Hunde Trainer App",
+    "slug": "hunde-trainer-app",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
+    "userInterfaceStyle": "light",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#f4f8f5"
+    },
+    "assetBundlePatterns": [
+      "**/*"
+    ]
+  }
+}
