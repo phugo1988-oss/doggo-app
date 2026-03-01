@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
+  ImageBackground,
   Linking,
   Modal,
   SafeAreaView,
@@ -384,6 +385,20 @@ const slotClassCatalog = [
 
 const TIME_WHEEL_ITEM_HEIGHT = 44;
 const TIME_WHEEL_VISIBLE_ROWS = 5;
+const HERO_BANNER = require("./dawn-paws-hub-main/src/assets/hero-banner.png");
+
+const DAWN_THEME = {
+  bg: "#ECE5D8",
+  card: "#F5EDDF",
+  cardSoft: "#EFE6D7",
+  text: "#25362C",
+  textMuted: "#6B7D72",
+  primary: "#2F6A4E",
+  primarySoft: "#E4ECE0",
+  border: "#D2C6B2",
+  sunrise: "#D69937",
+  destructive: "#B53D3D"
+};
 
 const toDateKey = (date) => {
   const year = date.getFullYear();
@@ -466,6 +481,19 @@ const getSuggestedSlotPrice = (basePrice, classKey) => {
   const safeBase = Number.isNaN(numericBase) ? 60 : numericBase;
   const factor = slotPriceFactorByClass[classKey] || 1;
   return Math.max(10, Math.round(safeBase * factor));
+};
+
+const getFeedBadgeStyle = (type) => {
+  if (type === "Veterinaeramt News") {
+    return { container: "sunrise", text: "light" };
+  }
+  if (type === "Zertifizierung") {
+    return { container: "earth", text: "light" };
+  }
+  if (type === "B2B Angebot") {
+    return { container: "primary", text: "light" };
+  }
+  return { container: "primary", text: "light" };
 };
 
 function App() {
@@ -1705,36 +1733,52 @@ function App() {
 
     return (
       <View>
-        <Text style={styles.sectionTitle}>B2B Feed fuer Hundetrainer</Text>
-        <Text style={styles.sectionHint}>
-          Weiterbildung, amtliche Hinweise und Zertifizierungen fuer {trainerRegion}.
-        </Text>
+        <ImageBackground source={HERO_BANNER} style={styles.trainerHeroBanner} imageStyle={styles.trainerHeroBannerImage}>
+          <View style={styles.trainerHeroOverlay}>
+            <Text style={styles.heroPillLabel}>B2B Feed</Text>
+            <Text style={styles.trainerHeroTitle}>Guten Morgen, Hundetrainer!</Text>
+            <Text style={styles.trainerHeroText}>
+              Weiterbildung, amtliche Hinweise und Zertifizierungen fuer {trainerRegion}.
+            </Text>
+          </View>
+        </ImageBackground>
 
         <View style={styles.card}>
           <Text style={styles.cardTitle}>Schnellzugriff</Text>
-          <View style={styles.rowWrap}>
-            <TouchableOpacity style={styles.actionButton} onPress={() => setActiveTab("dashboard")} activeOpacity={0.85}>
-              <Text style={styles.actionButtonText}>Kalender</Text>
+          <View style={styles.quickAccessRow}>
+            <TouchableOpacity style={styles.quickAccessButton} onPress={() => setActiveTab("dashboard")} activeOpacity={0.85}>
+              <Text style={styles.quickAccessButtonText}>Kalender</Text>
             </TouchableOpacity>
-            <TouchableOpacity style={styles.actionButton} onPress={() => setActiveTab("profil")} activeOpacity={0.85}>
-              <Text style={styles.actionButtonText}>Profil pflegen</Text>
+            <TouchableOpacity style={styles.quickAccessButton} onPress={() => setActiveTab("profil")} activeOpacity={0.85}>
+              <Text style={styles.quickAccessButtonText}>Profil pflegen</Text>
             </TouchableOpacity>
           </View>
         </View>
 
-        {trainerFeedItems.map((item) => (
-          <View key={item.id} style={styles.feedCard}>
-            <View style={styles.rowBetween}>
-              <Text style={styles.feedBadge}>{item.type}</Text>
-              <Text style={styles.feedDate}>{item.date}</Text>
+        {trainerFeedItems.map((item) => {
+          const badgeStyle = getFeedBadgeStyle(item.type);
+          const badgeContainerStyle =
+            badgeStyle.container === "sunrise"
+              ? styles.feedBadgeSunrise
+              : badgeStyle.container === "earth"
+                ? styles.feedBadgeEarth
+                : styles.feedBadgePrimary;
+          return (
+            <View key={item.id} style={styles.feedCard}>
+              <View style={styles.rowBetween}>
+                <View style={[styles.feedBadgePill, badgeContainerStyle]}>
+                  <Text style={styles.feedBadgeText}>{item.type}</Text>
+                </View>
+                <Text style={styles.feedDate}>{item.date}</Text>
+              </View>
+              <Text style={styles.feedTitle}>{item.title}</Text>
+              <Text style={styles.cardBody}>Quelle: {item.source}</Text>
+              <TouchableOpacity style={styles.feedCtaButton} onPress={() => openExternalUrl(item.url)} activeOpacity={0.85}>
+                <Text style={styles.feedCtaButtonText}>Mehr erfahren →</Text>
+              </TouchableOpacity>
             </View>
-            <Text style={styles.feedTitle}>{item.title}</Text>
-            <Text style={styles.cardBody}>Quelle: {item.source}</Text>
-            <TouchableOpacity style={styles.secondaryButton} onPress={() => openExternalUrl(item.url)} activeOpacity={0.85}>
-              <Text style={styles.secondaryButtonText}>Mehr erfahren</Text>
-            </TouchableOpacity>
-          </View>
-        ))}
+          );
+        })}
       </View>
     );
   };
@@ -1752,11 +1796,19 @@ function App() {
               Trainer finden, Sessions buchen und den Fortschritt deines Hundes besser steuern.
             </Text>
 
+            <ImageBackground source={HERO_BANNER} style={styles.publicHeroBanner} imageStyle={styles.publicHeroBannerImage}>
+              <View style={styles.publicHeroOverlay}>
+                <Text style={styles.heroPillLabel}>Dawn Paws Hub</Text>
+                <Text style={styles.heroTitle}>Finde den passenden Hundetrainer in deiner Naehe.</Text>
+                <Text style={styles.heroBannerText}>
+                  Transparent, schnell und mit echten Bewertungen aus absolvierten Sessions.
+                </Text>
+              </View>
+            </ImageBackground>
+
             <View style={styles.heroCard}>
-              <Text style={styles.heroTitle}>Finde den passenden Hundetrainer in deiner Naehe.</Text>
-              <Text style={styles.cardBody}>
-                Transparent, schnell und mit echten Bewertungen aus absolvierten Sessions.
-              </Text>
+              <Text style={styles.cardTitle}>Starte jetzt in 2 Minuten</Text>
+              <Text style={styles.cardBody}>Registriere dich als Hundehalter oder Hundetrainer und leg direkt los.</Text>
               {!isAuthenticated ? (
                 <TouchableOpacity
                   style={styles.primaryButton}
@@ -3166,15 +3218,30 @@ function App() {
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.container}>
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>HundeTrainer MVP</Text>
-          <Text style={styles.headerSubtitle}>iOS + Android App (Expo, React Native)</Text>
+          <View style={styles.headerBrandRow}>
+            <View style={styles.brandMark}>
+              <Text style={styles.brandMarkText}>HT</Text>
+            </View>
+            <View style={styles.brandMeta}>
+              <View style={styles.brandTitleRow}>
+                <Text style={styles.headerTitle}>HundeTrainer</Text>
+                <Text style={styles.proBadge}>PRO</Text>
+              </View>
+              <Text style={styles.headerSubtitle}>Dawn Paws Interface</Text>
+            </View>
+            {isAuthenticated ? (
+              <View style={styles.onlineBadge}>
+                <Text style={styles.onlineBadgeText}>Online</Text>
+              </View>
+            ) : null}
+          </View>
           {isAuthenticated ? (
             <View style={styles.rowBetween}>
               <Text style={styles.userInfo}>
                 Angemeldet als: {userLabel} ({roleLabel(userRole)})
               </Text>
               <TouchableOpacity onPress={logout} activeOpacity={0.85}>
-                <Text style={styles.logoutText}>Logout</Text>
+                <Text style={styles.logoutText}>Abmelden</Text>
               </TouchableOpacity>
             </View>
           ) : (
@@ -3212,7 +3279,7 @@ function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: "#e9f0ec"
+    backgroundColor: DAWN_THEME.bg
   },
   container: {
     flex: 1
@@ -3220,29 +3287,80 @@ const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 16,
     paddingTop: 12,
-    paddingBottom: 10,
-    backgroundColor: "#154734",
-    borderBottomLeftRadius: 14,
-    borderBottomRightRadius: 14
+    paddingBottom: 12,
+    backgroundColor: DAWN_THEME.card,
+    borderBottomLeftRadius: 22,
+    borderBottomRightRadius: 22,
+    borderBottomWidth: 1,
+    borderBottomColor: DAWN_THEME.border
+  },
+  headerBrandRow: {
+    flexDirection: "row",
+    alignItems: "center"
+  },
+  brandMark: {
+    width: 40,
+    height: 40,
+    borderRadius: 14,
+    backgroundColor: DAWN_THEME.primary,
+    alignItems: "center",
+    justifyContent: "center"
+  },
+  brandMarkText: {
+    color: "#FBF7EF",
+    fontSize: 13,
+    fontWeight: "800"
+  },
+  brandMeta: {
+    marginLeft: 10,
+    flex: 1
+  },
+  brandTitleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8
+  },
+  proBadge: {
+    backgroundColor: DAWN_THEME.sunrise,
+    color: "#FBF7EF",
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+    borderRadius: 999,
+    fontSize: 10,
+    fontWeight: "800",
+    overflow: "hidden"
+  },
+  onlineBadge: {
+    borderWidth: 1,
+    borderColor: "#BFD0C2",
+    backgroundColor: DAWN_THEME.primarySoft,
+    borderRadius: 999,
+    paddingHorizontal: 10,
+    paddingVertical: 5
+  },
+  onlineBadgeText: {
+    color: DAWN_THEME.primary,
+    fontSize: 11,
+    fontWeight: "700"
   },
   headerTitle: {
-    fontSize: 24,
+    fontSize: 21,
     fontWeight: "800",
-    color: "#ffffff"
+    color: DAWN_THEME.text
   },
   headerSubtitle: {
-    marginTop: 4,
-    color: "#d6eadf",
-    fontSize: 12
+    marginTop: 2,
+    color: DAWN_THEME.textMuted,
+    fontSize: 11
   },
   userInfo: {
     marginTop: 8,
-    color: "#d6eadf",
+    color: DAWN_THEME.textMuted,
     fontSize: 12
   },
   logoutText: {
     marginTop: 8,
-    color: "#ffffff",
+    color: DAWN_THEME.primary,
     fontWeight: "700",
     fontSize: 12
   },
@@ -3250,52 +3368,158 @@ const styles = StyleSheet.create({
     padding: 16,
     paddingBottom: 100
   },
+  trainerHeroBanner: {
+    borderRadius: 22,
+    overflow: "hidden",
+    marginBottom: 12,
+    minHeight: 168
+  },
+  trainerHeroBannerImage: {
+    borderRadius: 22
+  },
+  trainerHeroOverlay: {
+    minHeight: 168,
+    backgroundColor: "rgba(34, 70, 52, 0.48)",
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    justifyContent: "flex-end"
+  },
+  trainerHeroTitle: {
+    color: "#FBF7EF",
+    fontSize: 24,
+    fontWeight: "800",
+    lineHeight: 29
+  },
+  trainerHeroText: {
+    marginTop: 6,
+    color: "#F0F5EE",
+    fontSize: 13,
+    fontWeight: "600"
+  },
+  heroPillLabel: {
+    alignSelf: "flex-start",
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: "rgba(245, 177, 72, 0.92)",
+    color: "#FBF7EF",
+    fontSize: 10,
+    fontWeight: "800",
+    textTransform: "uppercase",
+    letterSpacing: 0.3,
+    marginBottom: 8
+  },
+  publicHeroBanner: {
+    borderRadius: 22,
+    overflow: "hidden",
+    marginBottom: 10,
+    minHeight: 176
+  },
+  publicHeroBannerImage: {
+    borderRadius: 22
+  },
+  publicHeroOverlay: {
+    minHeight: 176,
+    justifyContent: "flex-end",
+    paddingHorizontal: 16,
+    paddingVertical: 16,
+    backgroundColor: "rgba(33, 62, 47, 0.42)"
+  },
+  heroBannerText: {
+    marginTop: 8,
+    color: "#EEF4EC",
+    fontSize: 13
+  },
   heroCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
+    backgroundColor: DAWN_THEME.card,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#d3e0d9",
+    borderColor: DAWN_THEME.border,
     padding: 14,
-    marginBottom: 10
+    marginBottom: 12
+  },
+  quickAccessRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 10,
+    marginTop: 10
+  },
+  quickAccessButton: {
+    borderWidth: 1,
+    borderColor: DAWN_THEME.border,
+    backgroundColor: DAWN_THEME.cardSoft,
+    borderRadius: 16,
+    paddingVertical: 10,
+    paddingHorizontal: 14
+  },
+  quickAccessButtonText: {
+    color: DAWN_THEME.primary,
+    fontSize: 13,
+    fontWeight: "800"
   },
   feedCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
+    backgroundColor: DAWN_THEME.card,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#d3e0d9",
-    padding: 12,
-    marginBottom: 10
+    borderColor: DAWN_THEME.border,
+    padding: 14,
+    marginBottom: 12
   },
-  feedBadge: {
-    color: "#1b7a52",
+  feedBadgePill: {
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999
+  },
+  feedBadgePrimary: {
+    backgroundColor: DAWN_THEME.primary
+  },
+  feedBadgeSunrise: {
+    backgroundColor: DAWN_THEME.sunrise
+  },
+  feedBadgeEarth: {
+    backgroundColor: "#8F6D46"
+  },
+  feedBadgeText: {
+    color: "#FBF7EF",
     fontWeight: "800",
-    fontSize: 12
+    fontSize: 11
   },
   feedDate: {
-    color: "#5b6f64",
+    color: DAWN_THEME.textMuted,
     fontSize: 12
   },
   feedTitle: {
     marginTop: 6,
-    color: "#1f2a24",
-    fontSize: 15,
+    color: DAWN_THEME.text,
+    fontSize: 16,
     fontWeight: "700"
   },
+  feedCtaButton: {
+    marginTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: DAWN_THEME.border,
+    paddingTop: 10
+  },
+  feedCtaButtonText: {
+    color: DAWN_THEME.primary,
+    fontSize: 13,
+    fontWeight: "800"
+  },
   warningCard: {
-    backgroundColor: "#fff8ea",
-    borderRadius: 12,
+    backgroundColor: "#F9F1E2",
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#f0d9a8",
+    borderColor: "#E7D3AA",
     padding: 12,
-    marginBottom: 10
+    marginBottom: 12
   },
   statusCard: {
-    backgroundColor: "#f3f7ff",
-    borderRadius: 12,
+    backgroundColor: DAWN_THEME.cardSoft,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#cfdcff",
+    borderColor: DAWN_THEME.border,
     padding: 12,
-    marginBottom: 10
+    marginBottom: 12
   },
   roleSelector: {
     flexDirection: "row",
@@ -3305,86 +3529,87 @@ const styles = StyleSheet.create({
   roleChip: {
     flex: 1,
     borderWidth: 1,
-    borderColor: "#95b9a7",
+    borderColor: DAWN_THEME.border,
     borderRadius: 999,
     paddingVertical: 8,
     alignItems: "center",
-    backgroundColor: "#ffffff"
+    backgroundColor: DAWN_THEME.card
   },
   roleChipActive: {
-    backgroundColor: "#1b7a52",
-    borderColor: "#1b7a52"
+    backgroundColor: DAWN_THEME.primary,
+    borderColor: DAWN_THEME.primary
   },
   roleChipText: {
-    color: "#225642",
+    color: DAWN_THEME.primary,
     fontSize: 12,
     fontWeight: "700"
   },
   roleChipTextActive: {
-    color: "#ffffff",
+    color: "#FBF7EF",
     fontSize: 12,
     fontWeight: "700"
   },
   selectionChip: {
     borderWidth: 1,
-    borderColor: "#95b9a7",
+    borderColor: DAWN_THEME.border,
     borderRadius: 999,
     paddingVertical: 8,
     paddingHorizontal: 12,
-    backgroundColor: "#ffffff"
+    backgroundColor: DAWN_THEME.card
   },
   selectionChipActive: {
-    backgroundColor: "#1b7a52",
-    borderColor: "#1b7a52"
+    backgroundColor: DAWN_THEME.primary,
+    borderColor: DAWN_THEME.primary
   },
   selectionChipDisabled: {
     opacity: 0.4
   },
   selectionChipText: {
-    color: "#225642",
+    color: DAWN_THEME.primary,
     fontSize: 12,
     fontWeight: "600"
   },
   selectionChipTextActive: {
-    color: "#ffffff",
+    color: "#FBF7EF",
     fontSize: 12,
     fontWeight: "700"
   },
   selectionChipTextDisabled: {
-    color: "#7b9187"
+    color: "#8A958A"
   },
   warningTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#8e5e00"
+    color: "#8B6424"
   },
   heroTitle: {
-    fontSize: 20,
+    fontSize: 25,
     fontWeight: "800",
-    color: "#1f2a24"
+    color: "#FBF7EF",
+    lineHeight: 31
   },
   sectionTitle: {
-    fontSize: 18,
-    fontWeight: "700",
-    color: "#1f2a24",
+    fontSize: 20,
+    fontWeight: "800",
+    color: DAWN_THEME.text,
     marginBottom: 8
   },
   sectionHint: {
     fontSize: 13,
-    color: "#51635a",
-    marginBottom: 10
+    color: DAWN_THEME.textMuted,
+    marginBottom: 12
   },
   fieldLabel: {
     marginTop: 10,
     marginBottom: 6,
-    color: "#2d5745",
+    color: "#3A5F4D",
     fontSize: 12,
     fontWeight: "700"
   },
   fieldLabelInline: {
     marginTop: 10,
     marginBottom: 6,
-    color: "#2d5745",
+    color: "#3A5F4D",
     fontSize: 12,
     fontWeight: "700"
   },
@@ -3394,50 +3619,50 @@ const styles = StyleSheet.create({
     gap: 8
   },
   input: {
-    backgroundColor: "#ffffff",
+    backgroundColor: DAWN_THEME.card,
     borderWidth: 1,
-    borderColor: "#c5d6cc",
-    borderRadius: 10,
+    borderColor: DAWN_THEME.border,
+    borderRadius: 14,
     paddingHorizontal: 12,
     paddingVertical: 10,
     marginBottom: 10,
-    color: "#1f2a24"
+    color: DAWN_THEME.text
   },
   inputLarge: {
     minHeight: 72,
     textAlignVertical: "top"
   },
   card: {
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
+    backgroundColor: DAWN_THEME.card,
+    borderRadius: 20,
     borderWidth: 1,
-    borderColor: "#d3e0d9",
+    borderColor: DAWN_THEME.border,
     padding: 12,
-    marginBottom: 10
+    marginBottom: 12
   },
   cardTitle: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1f2a24"
+    color: DAWN_THEME.text
   },
   cardBody: {
     marginTop: 6,
-    color: "#3b4f45",
+    color: DAWN_THEME.textMuted,
     fontSize: 13
   },
   cardBodyMuted: {
     marginTop: 4,
-    color: "#6b7f75",
+    color: "#7A8A80",
     fontSize: 12
   },
   notificationItem: {
     marginTop: 8,
     paddingTop: 8,
     borderTopWidth: 1,
-    borderTopColor: "#e3ece7"
+    borderTopColor: "#E3DACB"
   },
   notificationTitle: {
-    color: "#1f2a24",
+    color: "#25362C",
     fontSize: 13,
     fontWeight: "700"
   },
@@ -3445,15 +3670,15 @@ const styles = StyleSheet.create({
     marginBottom: 10
   },
   backLinkText: {
-    color: "#1b7a52",
+    color: "#2F6A4E",
     fontWeight: "700",
     fontSize: 13
   },
   profileHero: {
-    backgroundColor: "#ffffff",
+    backgroundColor: "#FBF7EF",
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#d3e0d9",
+    borderColor: "#D9CCB8",
     padding: 12,
     marginBottom: 10,
     flexDirection: "row",
@@ -3463,12 +3688,12 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "#1b7a52",
+    backgroundColor: "#2F6A4E",
     alignItems: "center",
     justifyContent: "center"
   },
   avatarText: {
-    color: "#ffffff",
+    color: "#FBF7EF",
     fontWeight: "800",
     fontSize: 20
   },
@@ -3479,11 +3704,11 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: 18,
     fontWeight: "800",
-    color: "#1f2a24"
+    color: "#25362C"
   },
   profileMeta: {
     marginTop: 3,
-    color: "#3b4f45",
+    color: "#44594D",
     fontSize: 12
   },
   actionRow: {
@@ -3493,44 +3718,44 @@ const styles = StyleSheet.create({
     marginTop: 10
   },
   actionButton: {
-    backgroundColor: "#e9f4ef",
-    borderColor: "#b6d4c5",
+    backgroundColor: DAWN_THEME.primarySoft,
+    borderColor: DAWN_THEME.border,
     borderWidth: 1,
     borderRadius: 999,
     paddingVertical: 8,
     paddingHorizontal: 12
   },
   actionButtonText: {
-    color: "#1b7a52",
+    color: DAWN_THEME.primary,
     fontSize: 12,
     fontWeight: "700"
   },
   serviceCard: {
-    backgroundColor: "#f7fbf8",
-    borderColor: "#d6e6dd",
+    backgroundColor: "#EFE6D7",
+    borderColor: "#DDD1BE",
     borderWidth: 1,
     borderRadius: 10,
     padding: 10,
     marginTop: 8
   },
   serviceTitle: {
-    color: "#1f2a24",
+    color: "#25362C",
     fontSize: 14,
     fontWeight: "700"
   },
   servicePrice: {
-    color: "#1b7a52",
+    color: "#2F6A4E",
     fontSize: 13,
     fontWeight: "800"
   },
   tags: {
     marginTop: 6,
-    color: "#2d5f49",
+    color: DAWN_THEME.primary,
     fontSize: 12,
     fontWeight: "600"
   },
   rating: {
-    color: "#0f8a4b",
+    color: "#2F6A4E",
     fontWeight: "700"
   },
   rowBetween: {
@@ -3545,39 +3770,39 @@ const styles = StyleSheet.create({
     marginBottom: 12
   },
   slotShowcaseCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
+    backgroundColor: DAWN_THEME.card,
+    borderRadius: 20,
     borderWidth: 1.5,
-    borderColor: "#8cc1a8",
+    borderColor: "#A8C1B2",
     padding: 12,
-    marginBottom: 10
+    marginBottom: 12
   },
   slotCountBadge: {
-    color: "#1b7a52",
+    color: "#2F6A4E",
     fontSize: 13,
     fontWeight: "800",
-    backgroundColor: "#e9f4ef",
+    backgroundColor: "#E4ECE0",
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 999
   },
   slotPreviewRow: {
     marginTop: 8,
-    backgroundColor: "#f7fbf8",
-    borderColor: "#d6e6dd",
+    backgroundColor: "#EFE6D7",
+    borderColor: "#DDD1BE",
     borderWidth: 1,
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 10
   },
   slotPreviewText: {
-    color: "#1f2a24",
+    color: "#25362C",
     fontSize: 13,
     fontWeight: "600"
   },
   slotPreviewLink: {
     marginTop: 4,
-    color: "#1b7a52",
+    color: "#2F6A4E",
     fontSize: 12,
     fontWeight: "700"
   },
@@ -3602,19 +3827,19 @@ const styles = StyleSheet.create({
     marginBottom: 10,
     borderRadius: 10,
     borderWidth: 1,
-    borderColor: "#95b9a7",
-    backgroundColor: "#ffffff",
+    borderColor: "#C7BCA8",
+    backgroundColor: "#FBF7EF",
     paddingHorizontal: 12,
     paddingVertical: 10
   },
   timePickerTriggerText: {
-    color: "#1f2a24",
+    color: "#25362C",
     fontSize: 18,
     fontWeight: "800"
   },
   timePickerTriggerHint: {
     marginTop: 2,
-    color: "#487863",
+    color: "#5F7E6E",
     fontSize: 12,
     fontWeight: "600"
   },
@@ -3622,118 +3847,118 @@ const styles = StyleSheet.create({
     marginTop: 6,
     borderRadius: 999,
     borderWidth: 1,
-    borderColor: "#1b7a52",
-    backgroundColor: "#e9f4ef",
+    borderColor: "#2F6A4E",
+    backgroundColor: "#E4ECE0",
     paddingVertical: 6,
     paddingHorizontal: 10
   },
   addCategoryButtonText: {
-    color: "#1b7a52",
+    color: "#2F6A4E",
     fontSize: 12,
     fontWeight: "800"
   },
   inlineCreateCard: {
     borderWidth: 1,
-    borderColor: "#bfd9cb",
+    borderColor: "#D3C6B2",
     borderRadius: 10,
     padding: 10,
-    backgroundColor: "#f7fbf8",
+    backgroundColor: "#EFE6D7",
     marginBottom: 8
   },
   calendarDayChip: {
     width: "30%",
     minWidth: 88,
     borderWidth: 1,
-    borderColor: "#95b9a7",
-    borderRadius: 12,
-    backgroundColor: "#ffffff",
+    borderColor: DAWN_THEME.border,
+    borderRadius: 14,
+    backgroundColor: DAWN_THEME.card,
     paddingVertical: 8,
     paddingHorizontal: 8,
     alignItems: "center"
   },
   calendarDayChipActive: {
-    backgroundColor: "#1b7a52",
-    borderColor: "#1b7a52"
+    backgroundColor: "#2F6A4E",
+    borderColor: "#2F6A4E"
   },
   calendarDayChipText: {
-    color: "#225642",
+    color: "#2F5C48",
     fontSize: 11,
     fontWeight: "700"
   },
   calendarDayChipTextActive: {
-    color: "#ffffff",
+    color: "#FBF7EF",
     fontSize: 11,
     fontWeight: "700"
   },
   detailPanel: {
     marginTop: 8,
-    backgroundColor: "#ffffff",
-    borderRadius: 12,
+    backgroundColor: DAWN_THEME.card,
+    borderRadius: 16,
     padding: 12,
     borderWidth: 1,
-    borderColor: "#cfe1d7"
+    borderColor: DAWN_THEME.border
   },
   detailTitle: {
     fontSize: 17,
     fontWeight: "700",
-    color: "#1f2a24",
+    color: "#25362C",
     marginBottom: 8
   },
   marginTop: {
     marginTop: 12
   },
   slotButton: {
-    backgroundColor: "#1b7a52",
+    backgroundColor: "#2F6A4E",
     borderRadius: 10,
     paddingVertical: 10,
     paddingHorizontal: 12,
     marginBottom: 8
   },
   slotButtonText: {
-    color: "#ffffff",
+    color: "#FBF7EF",
     fontWeight: "700",
     fontSize: 13
   },
   slotDetailCard: {
-    backgroundColor: "#f7fbf8",
-    borderColor: "#d6e6dd",
+    backgroundColor: "#EFE6D7",
+    borderColor: "#DDD1BE",
     borderWidth: 1,
     borderRadius: 10,
     padding: 10,
     marginTop: 8
   },
   slotDetailTitle: {
-    color: "#1f2a24",
+    color: "#25362C",
     fontSize: 14,
     fontWeight: "700"
   },
   reviewCard: {
     marginTop: 8,
-    backgroundColor: "#f7fbf8",
-    borderColor: "#d6e6dd",
+    backgroundColor: "#EFE6D7",
+    borderColor: "#DDD1BE",
     borderWidth: 1,
     borderRadius: 10,
     padding: 10
   },
   reviewHeadline: {
-    color: "#1f2a24",
+    color: "#25362C",
     fontSize: 13,
     fontWeight: "700"
   },
   reviewDate: {
-    color: "#5b6f64",
+    color: "#6B7D72",
     fontSize: 12
   },
   dashboardBookingCard: {
     marginTop: 10,
-    backgroundColor: "#f7fbf8",
-    borderColor: "#d6e6dd",
+    backgroundColor: "#EFE6D7",
+    borderColor: "#DDD1BE",
     borderWidth: 1,
     borderRadius: 10,
     padding: 10
   },
   dashboardStatus: {
-    color: "#1b7a52",
+    color: "#2F6A4E",
     fontSize: 12,
     fontWeight: "800"
   },
@@ -3743,16 +3968,16 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     borderBottomWidth: 1,
-    borderBottomColor: "#e2ece6",
+    borderBottomColor: "#E2D9C9",
     paddingBottom: 6
   },
   slotManagementCard: {
     marginTop: 8,
     borderWidth: 1,
-    borderColor: "#dce8e2",
-    borderRadius: 10,
+    borderColor: "#DDD3C1",
+    borderRadius: 14,
     padding: 8,
-    backgroundColor: "#ffffff"
+    backgroundColor: DAWN_THEME.card
   },
   slotMetaBlock: {
     flex: 1,
@@ -3764,18 +3989,18 @@ const styles = StyleSheet.create({
     gap: 10
   },
   quickEditText: {
-    color: "#1b7a52",
+    color: "#2F6A4E",
     fontSize: 12,
     fontWeight: "700"
   },
   inlineSlotEditCard: {
     marginTop: 8,
     borderTopWidth: 1,
-    borderTopColor: "#e1ebe5",
+    borderTopColor: "#E1D7C6",
     paddingTop: 8
   },
   removeText: {
-    color: "#bb2e2e",
+    color: DAWN_THEME.destructive,
     fontSize: 12,
     fontWeight: "700"
   },
@@ -3786,10 +4011,10 @@ const styles = StyleSheet.create({
     padding: 18
   },
   modalCard: {
-    backgroundColor: "#ffffff",
-    borderRadius: 14,
+    backgroundColor: DAWN_THEME.card,
+    borderRadius: 18,
     borderWidth: 1,
-    borderColor: "#cfe1d7",
+    borderColor: DAWN_THEME.border,
     padding: 14
   },
   timeWheelRow: {
@@ -3801,7 +4026,7 @@ const styles = StyleSheet.create({
     flex: 1
   },
   timeWheelLabel: {
-    color: "#2d5745",
+    color: "#3A5F4D",
     fontSize: 12,
     fontWeight: "700",
     marginBottom: 6
@@ -3809,9 +4034,9 @@ const styles = StyleSheet.create({
   timeWheelList: {
     height: TIME_WHEEL_VISIBLE_ROWS * TIME_WHEEL_ITEM_HEIGHT,
     borderWidth: 1,
-    borderColor: "#d3e0d9",
+    borderColor: "#D9CCB8",
     borderRadius: 12,
-    backgroundColor: "#f7fbf8"
+    backgroundColor: "#EFE6D7"
   },
   timeWheelContent: {
     paddingVertical: TIME_WHEEL_ITEM_HEIGHT
@@ -3822,52 +4047,52 @@ const styles = StyleSheet.create({
     justifyContent: "center"
   },
   timeWheelItemActive: {
-    backgroundColor: "#e9f4ef"
+    backgroundColor: "#E4ECE0"
   },
   timeWheelText: {
-    color: "#2f4a3f",
+    color: "#486455",
     fontSize: 18,
     fontWeight: "600"
   },
   timeWheelTextActive: {
-    color: "#1b7a52",
+    color: "#2F6A4E",
     fontSize: 20,
     fontWeight: "800"
   },
   chip: {
     borderWidth: 1,
-    borderColor: "#95b9a7",
-    backgroundColor: "#ffffff",
+    borderColor: DAWN_THEME.border,
+    backgroundColor: DAWN_THEME.card,
     borderRadius: 999,
     paddingVertical: 8,
     paddingHorizontal: 14
   },
   chipActive: {
-    backgroundColor: "#1b7a52",
-    borderColor: "#1b7a52"
+    backgroundColor: "#2F6A4E",
+    borderColor: "#2F6A4E"
   },
   chipText: {
-    color: "#225642",
+    color: "#2F5C48",
     fontWeight: "600",
     fontSize: 12
   },
   chipTextActive: {
-    color: "#ffffff",
+    color: "#FBF7EF",
     fontWeight: "700",
     fontSize: 12
   },
   primaryButton: {
     marginTop: 10,
-    backgroundColor: "#1b7a52",
-    borderRadius: 10,
+    backgroundColor: DAWN_THEME.primary,
+    borderRadius: 14,
     paddingVertical: 11,
     alignItems: "center"
   },
   primaryButtonWide: {
     flex: 1,
     marginTop: 10,
-    backgroundColor: "#1b7a52",
-    borderRadius: 10,
+    backgroundColor: DAWN_THEME.primary,
+    borderRadius: 14,
     paddingVertical: 11,
     alignItems: "center"
   },
@@ -3875,60 +4100,60 @@ const styles = StyleSheet.create({
     opacity: 0.5
   },
   primaryButtonText: {
-    color: "#ffffff",
+    color: "#FBF7EF",
     fontWeight: "700"
   },
   secondaryButton: {
     marginTop: 10,
-    borderRadius: 10,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#1b7a52",
+    borderColor: DAWN_THEME.primary,
     paddingVertical: 8,
     alignItems: "center"
   },
   secondaryButtonWide: {
     flex: 1,
     marginTop: 10,
-    borderRadius: 10,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#1b7a52",
+    borderColor: DAWN_THEME.primary,
     paddingVertical: 8,
     alignItems: "center"
   },
   secondaryButtonText: {
-    color: "#1b7a52",
+    color: "#2F6A4E",
     fontWeight: "700"
   },
   ratingDone: {
     marginTop: 10,
-    color: "#0f8a4b",
+    color: "#2F6A4E",
     fontWeight: "700"
   },
   tabBar: {
     flexDirection: "row",
-    backgroundColor: "#ffffff",
+    backgroundColor: DAWN_THEME.card,
     borderTopWidth: 1,
-    borderTopColor: "#d4e1da",
-    paddingVertical: 8,
-    paddingHorizontal: 6
+    borderTopColor: DAWN_THEME.border,
+    paddingVertical: 10,
+    paddingHorizontal: 8
   },
   tabButton: {
     flex: 1,
-    borderRadius: 10,
-    paddingVertical: 8,
+    borderRadius: 14,
+    paddingVertical: 9,
     alignItems: "center",
     marginHorizontal: 2
   },
   tabButtonActive: {
-    backgroundColor: "#1b7a52"
+    backgroundColor: DAWN_THEME.primary
   },
   tabText: {
-    color: "#2d5745",
+    color: DAWN_THEME.primary,
     fontSize: 11,
-    fontWeight: "600"
+    fontWeight: "700"
   },
   tabTextActive: {
-    color: "#ffffff",
+    color: "#FBF7EF",
     fontSize: 11,
     fontWeight: "700"
   }
